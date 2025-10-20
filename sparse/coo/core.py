@@ -1139,29 +1139,42 @@ class COO(SparseArray, NDArrayOperatorsMixin):
         >>> s.mean()
         0.5
         """
-        if axis is None:
-            axis = tuple(range(self.ndim))
-        elif not isinstance(axis, tuple):
-            axis = (axis,)
-        den = reduce(operator.mul, (self.shape[i] for i in axis), 1)
-
+        # If dtype is not specified, use a floating point type to avoid integer division
         if dtype is None:
-            if issubclass(self.dtype.type, (np.integer, np.bool_)):
-                out_dtype = inter_dtype = np.dtype('f8')
+            if np.issubdtype(self.dtype, np.integer):
+                dtype = np.float64
             else:
-                out_dtype = self.dtype
-                inter_dtype = (np.dtype('f4')
-                               if issubclass(out_dtype.type, np.float16)
-                               else out_dtype)
+                dtype = self.dtype
+    
+        # Calculate the sum along the specified axes
+        total = self.sum(axis=axis, keepdims=keepdims, dtype=dtype, out=out)
+    
+        # Calculate the number of elements being averaged
+        if axis is None:
+            # Mean over all elements
+            count = self.size
         else:
-            out_dtype = inter_dtype = dtype
-
-        num = self.sum(axis=axis, keepdims=keepdims, dtype=inter_dtype)
-
-        if num.ndim:
-            out = np.true_divide(num, den, casting='unsafe')
-            return out.astype(out_dtype) if out.dtype != out_dtype else out
-        return (num / den).astype(out_dtype)
+            # Normalize axis to handle negative indices
+            axis = normalize_axis(axis, self.ndim)
+            if not isinstance(axis, tuple):
+                axis = (axis,)
+        
+            # Calculate the number of elements along the specified axes
+            count = 1
+            for ax in axis:
+                count *= self.shape[ax]
+    
+        # Divide sum by count to get mean
+        if hasattr(total, 'data'):
+            # If total is a COO array, divide the data
+            result_data = total.data / count
+            result = COO(total.coords, result_data, total.shape, 
+                        has_duplicates=False, sorted=True, fill_value=total.fill_value / count)
+        else:
+            # If total is a scalar
+            result = total / count
+    
+        return result
 
     def transpose(self, axes=None):
         """
