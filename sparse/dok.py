@@ -90,25 +90,13 @@ class DOK(SparseArray):
     """
 
     def __init__(self, shape, data=None, dtype=None, fill_value=None):
-        from .coo import COO
-        self.data = dict()
 
-        if isinstance(shape, COO):
-            ar = DOK.from_coo(shape)
-            self._make_shallow_copy_of(ar)
-            return
+        self.dtype = np.dtype(dtype)
 
         if isinstance(shape, np.ndarray):
             ar = DOK.from_numpy(shape)
             self._make_shallow_copy_of(ar)
             return
-
-        self.dtype = np.dtype(dtype)
-
-        if not data:
-            data = dict()
-
-        super(DOK, self).__init__(shape, fill_value=fill_value)
 
         if isinstance(data, dict):
             if not dtype:
@@ -121,6 +109,18 @@ class DOK(SparseArray):
                 self[c] = d
         else:
             raise ValueError('data must be a dict.')
+
+        if not data:
+            data = dict()
+        from .coo import COO
+
+        super(DOK, self).__init__(shape, fill_value=fill_value)
+        self.data = dict()
+
+        if isinstance(shape, COO):
+            ar = DOK.from_coo(shape)
+            self._make_shallow_copy_of(ar)
+            return
 
     def _make_shallow_copy_of(self, other):
         self.dtype = other.dtype
