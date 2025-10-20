@@ -1729,13 +1729,8 @@ class COO(SparseArray, NDArrayOperatorsMixin):
         if unique_mask.sum() == len(unique_mask):  # already unique
             return
 
-        unique_mask = np.append(True, unique_mask)
-
         coords = self.coords[:, unique_mask]
-        (unique_inds,) = np.nonzero(unique_mask)
         data = np.add.reduceat(self.data, unique_inds, dtype=self.data.dtype)
-
-        self.data = data
         self.coords = coords
 
     def broadcast_to(self, shape):
