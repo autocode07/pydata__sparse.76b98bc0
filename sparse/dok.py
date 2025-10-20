@@ -157,28 +157,6 @@ class DOK(SparseArray):
 
         return ar
 
-    def to_coo(self):
-        """
-        Convert this :obj:`DOK` array to a :obj:`COO` array.
-
-        Returns
-        -------
-        COO
-            The equivalent :obj:`COO` array.
-
-        Examples
-        --------
-        >>> s = DOK((5, 5))
-        >>> s[1:3, 1:3] = [[4, 5], [6, 7]]
-        >>> s
-        <DOK: shape=(5, 5), dtype=float64, nnz=4, fill_value=0.0>
-        >>> s2 = s.to_coo()
-        >>> s2
-        <COO: shape=(5, 5), dtype=float64, nnz=4, fill_value=0.0>
-        """
-        from .coo import COO
-        return COO(self)
-
     @classmethod
     def from_numpy(cls, x):
         """
@@ -316,38 +294,6 @@ class DOK(SparseArray):
         )
 
     __repr__ = __str__
-
-    def todense(self):
-        """
-        Convert this :obj:`DOK` array into a Numpy array.
-
-        Returns
-        -------
-        numpy.ndarray
-            The equivalent dense array.
-
-        See Also
-        --------
-        COO.todense : Equivalent :obj:`COO` array method.
-        scipy.sparse.dok_matrix.todense : Equivalent Scipy method.
-
-        Examples
-        --------
-        >>> s = DOK((5, 5))
-        >>> s[1:3, 1:3] = [[4, 5], [6, 7]]
-        >>> s.todense()  # doctest: +SKIP
-        array([[0., 0., 0., 0., 0.],
-               [0., 4., 5., 0., 0.],
-               [0., 6., 7., 0., 0.],
-               [0., 0., 0., 0., 0.],
-               [0., 0., 0., 0., 0.]])
-        """
-        result = np.full(self.shape, self.fill_value, self.dtype)
-
-        for c, d in self.data.items():
-            result[c] = d
-
-        return result
 
     def asformat(self, format):
         """
