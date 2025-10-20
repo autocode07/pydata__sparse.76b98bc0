@@ -22,24 +22,6 @@ class SparseArray(object):
 
     __metaclass__ = ABCMeta
 
-    def __init__(self, shape, fill_value=None):
-        if not isinstance(shape, Iterable):
-            shape = (shape,)
-
-        if not all(isinstance(l, Integral) and int(l) >= 0 for l in shape):
-            raise ValueError('shape must be an non-negative integer or a tuple '
-                             'of non-negative integers.')
-
-        self.shape = tuple(int(l) for l in shape)
-
-        if fill_value is not None:
-            if not hasattr(fill_value, 'dtype') or fill_value.dtype != self.dtype:
-                self.fill_value = self.dtype.type(fill_value)
-            else:
-                self.fill_value = fill_value
-        else:
-            self.fill_value = _zero_of_dtype(self.dtype)
-
     dtype = None
 
     @property
