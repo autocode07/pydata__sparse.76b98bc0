@@ -393,33 +393,9 @@ class _Elemwise(object):
         kwargs : dict
             Extra arguments to pass to the function.
         """
-
-        from .core import COO
-        from ..sparse_array import SparseArray
-
-        processed_args = []
-
-        for arg in args:
-            if isinstance(arg, scipy.sparse.spmatrix):
-                processed_args.append(COO.from_scipy_sparse(arg))
-            elif isscalar(arg) or isinstance(arg, np.ndarray):
-                # Faster and more reliable to pass ()-shaped ndarrays as scalars.
-                processed_args.append(np.asarray(arg))
-            elif isinstance(arg, SparseArray) and not isinstance(arg, COO):
-                processed_args.append(COO(arg))
-            elif not isinstance(arg, COO):
-                self.args = None
-                return
-            else:
-                processed_args.append(arg)
-
-        self.args = tuple(processed_args)
         self.func = func
+        self.args = args
         self.kwargs = kwargs
-        self.cache = {}
-
-        self._get_fill_value()
-        self._check_broadcast()
 
     def get_result(self):
         from .core import COO
