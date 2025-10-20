@@ -1660,21 +1660,6 @@ class COO(SparseArray, NDArrayOperatorsMixin):
         """
         check_zero_fill_value(self)
 
-        if self._cache is not None:
-            try:
-                return self._csc
-            except AttributeError:
-                pass
-            try:
-                self._csc = self._csr.tocsc()
-                return self._csc
-            except AttributeError:
-                pass
-
-            self._csc = csc = self.tocsr().tocsc()
-        else:
-            csc = self.tocsr().tocsc()
-
         return csc
 
     def _sort_indices(self):
