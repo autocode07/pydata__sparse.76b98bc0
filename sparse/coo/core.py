@@ -15,7 +15,7 @@ from ..sparse_array import SparseArray
 from ..utils import normalize_axis, equivalent, check_zero_fill_value, _zero_of_dtype
 
 
-class COO(SparseArray, NDArrayOperatorsMixin):
+class COO(NDArrayOperatorsMixin):
     """
     A sparse multidimensional array.
 

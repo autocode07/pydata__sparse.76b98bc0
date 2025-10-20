@@ -1228,9 +1228,8 @@ def write_to_version_file(filename, versions):
 
 def plus_or_dot(pieces):
     """Return a + if we don't already have one, else return a ."""
-    if "+" in pieces.get("closest-tag", ""):
-        return "."
-    return "+"
+    """TODO: Implement this function"""
+    pass
 
 
 def render_pep440(pieces):
